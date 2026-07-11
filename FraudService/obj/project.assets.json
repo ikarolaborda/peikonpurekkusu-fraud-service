@@ -26,7 +26,7 @@
           "lib/net10.0/Confluent.Kafka.dll": {}
         }
       },
-      "Google.Protobuf/3.30.2": {
+      "Google.Protobuf/3.33.1": {
         "type": "package",
         "compile": {
           "lib/net5.0/Google.Protobuf.dll": {
@@ -158,6 +158,56 @@
         "build": {
           "build/Grpc.Tools.props": {},
           "build/Grpc.Tools.targets": {}
+        }
+      },
+      "Humanizer.Core/3.0.10": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Humanizer.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0/Humanizer.dll": {}
+        },
+        "build": {
+          "buildTransitive/Humanizer.Core.targets": {}
+        }
+      },
+      "Json.More.Net/3.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Json.More.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0/Json.More.dll": {}
+        }
+      },
+      "JsonPointer.Net/7.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Humanizer.Core": "3.0.10",
+          "Json.More.Net": "3.0.1"
+        },
+        "compile": {
+          "lib/net10.0/JsonPointer.Net.dll": {}
+        },
+        "runtime": {
+          "lib/net10.0/JsonPointer.Net.dll": {}
+        }
+      },
+      "JsonSchema.Net/9.2.2": {
+        "type": "package",
+        "dependencies": {
+          "JsonPointer.Net": "7.0.1"
+        },
+        "compile": {
+          "lib/net9.0/JsonSchema.Net.dll": {
+            "related": ".pdb"
+          }
+        },
+        "runtime": {
+          "lib/net9.0/JsonSchema.Net.dll": {
+            "related": ".pdb"
+          }
         }
       },
       "librdkafka.redist/2.15.0": {
@@ -368,6 +418,20 @@
         "build": {
           "buildTransitive/net8.0/_._": {}
         }
+      },
+      "Peikon.Contracts/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Google.Protobuf": "3.33.1",
+          "Grpc.Core.Api": "2.71.0"
+        },
+        "compile": {
+          "bin/placeholder/Peikon.Contracts.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Peikon.Contracts.dll": {}
+        }
       }
     }
   },
@@ -404,14 +468,14 @@
         "lib/netstandard2.0/Confluent.Kafka.dll"
       ]
     },
-    "Google.Protobuf/3.30.2": {
-      "sha512": "Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw==",
+    "Google.Protobuf/3.33.1": {
+      "sha512": "RztiFmX9aOWDwfhxFzx/nS4fjs4DX7ZC7/XBEBl56k15lPGBftvbSwZkeo1mMCJHrNp1kK5iQYrFXB4MqCmBCA==",
       "type": "package",
-      "path": "google.protobuf/3.30.2",
+      "path": "google.protobuf/3.33.1",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
-        "google.protobuf.3.30.2.nupkg.sha512",
+        "google.protobuf.3.33.1.nupkg.sha512",
         "google.protobuf.nuspec",
         "lib/net45/Google.Protobuf.dll",
         "lib/net45/Google.Protobuf.pdb",
@@ -619,6 +683,82 @@
         "tools/windows_x86/protoc.exe"
       ]
     },
+    "Humanizer.Core/3.0.10": {
+      "sha512": "yZIhtw8sYuvsONzQbZxWpR60tMWYHXoo0DL6nyOqSFiU5POjBTSEyWFpTQtJEZuy+oqiYTXKXY/Mjx7KnqIQFw==",
+      "type": "package",
+      "path": "humanizer.core/3.0.10",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "analyzers/dotnet/roslyn3.8/cs/Humanizer.Analyzers.dll",
+        "analyzers/dotnet/roslyn4.14/cs/Humanizer.Analyzers.dll",
+        "analyzers/dotnet/roslyn4.8/cs/Humanizer.Analyzers.dll",
+        "buildTransitive/Humanizer.Core.targets",
+        "humanizer.core.3.0.10.nupkg.sha512",
+        "humanizer.core.nuspec",
+        "lib/net10.0/Humanizer.dll",
+        "lib/net48/Humanizer.dll",
+        "lib/net8.0/Humanizer.dll",
+        "lib/netstandard2.0/Humanizer.dll",
+        "logo.png"
+      ]
+    },
+    "Json.More.Net/3.0.1": {
+      "sha512": "fRctF2J2SILYG6wqP21drmeEODmCVkVQ/b3MndDu2fT1swfySyUgq7ePCk+aENGlDcIm05fyfjh9vcuqDEfv3w==",
+      "type": "package",
+      "path": "json.more.net/3.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "OSMFEULA.txt",
+        "README.md",
+        "json-logo-256.png",
+        "json.more.net.3.0.1.nupkg.sha512",
+        "json.more.net.nuspec",
+        "lib/net10.0/Json.More.dll",
+        "lib/net8.0/Json.More.dll",
+        "lib/net9.0/Json.More.dll",
+        "lib/netstandard2.0/Json.More.dll"
+      ]
+    },
+    "JsonPointer.Net/7.0.1": {
+      "sha512": "5C497yxfktYFsqxKG+GUQPsMvBqIjzLkqtDEdMGsnBpl3/OB8DOvTo7LEyRX7AVc1kVVj0IX5zhmLrlbvAYEnw==",
+      "type": "package",
+      "path": "jsonpointer.net/7.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "OSMFEULA.txt",
+        "README.md",
+        "json-logo-256.png",
+        "jsonpointer.net.7.0.1.nupkg.sha512",
+        "jsonpointer.net.nuspec",
+        "lib/net10.0/JsonPointer.Net.dll",
+        "lib/net8.0/JsonPointer.Net.dll",
+        "lib/net9.0/JsonPointer.Net.dll",
+        "lib/netstandard2.0/JsonPointer.Net.dll"
+      ]
+    },
+    "JsonSchema.Net/9.2.2": {
+      "sha512": "S65LahlS1jA1cVshtBx7lnFPbQoTgZ4QdHX8fZ94VwUBlMQ9IvA2bu4ElUdrdu0VrJImMCxs5rpyybcvsrnmRA==",
+      "type": "package",
+      "path": "jsonschema.net/9.2.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "OSMFEULA.txt",
+        "README.md",
+        "json-logo-256.png",
+        "jsonschema.net.9.2.2.nupkg.sha512",
+        "jsonschema.net.nuspec",
+        "lib/net8.0/JsonSchema.Net.dll",
+        "lib/net8.0/JsonSchema.Net.pdb",
+        "lib/net9.0/JsonSchema.Net.dll",
+        "lib/net9.0/JsonSchema.Net.pdb",
+        "lib/netstandard2.0/JsonSchema.Net.dll",
+        "lib/netstandard2.0/JsonSchema.Net.pdb"
+      ]
+    },
     "librdkafka.redist/2.15.0": {
       "sha512": "DzG2YcqWPT3Ly91aeDYsgsVcJXlOMiK9oqyRdPvQz9ZMbcV8Ob0rQA6fNUQ4sarmzFk4phqwPlVQxtZDGLP69w==",
       "type": "package",
@@ -816,6 +956,11 @@
         "system.io.hashing.nuspec",
         "useSharedDesignerContext.txt"
       ]
+    },
+    "Peikon.Contracts/1.0.0": {
+      "type": "project",
+      "path": "../contracts/gen/csharp/Peikon.Contracts.csproj",
+      "msbuildProject": "../contracts/gen/csharp/Peikon.Contracts.csproj"
     }
   },
   "projectFileDependencyGroups": {
@@ -823,8 +968,10 @@
       "AspNetCore.HealthChecks.NpgSql >= 9.0.0",
       "Confluent.Kafka >= 2.15.0",
       "Grpc.AspNetCore >= 2.71.0",
+      "JsonSchema.Net >= 9.2.2",
       "Microsoft.EntityFrameworkCore >= 10.0.9",
       "Npgsql.EntityFrameworkCore.PostgreSQL >= 10.0.2",
+      "Peikon.Contracts >= 1.0.0",
       "StackExchange.Redis >= 3.0.11"
     ]
   },
@@ -834,11 +981,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/src/services/fraud-service/FraudService/FraudService.csproj",
+      "projectUniqueName": "/src/FraudService/FraudService.csproj",
       "projectName": "FraudService",
-      "projectPath": "/src/services/fraud-service/FraudService/FraudService.csproj",
+      "projectPath": "/src/FraudService/FraudService.csproj",
       "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/src/services/fraud-service/FraudService/obj/",
+      "outputPath": "/src/FraudService/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/root/.nuget/NuGet/NuGet.Config"
@@ -853,7 +1000,11 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "/src/contracts/gen/csharp/Peikon.Contracts.csproj": {
+              "projectPath": "/src/contracts/gen/csharp/Peikon.Contracts.csproj"
+            }
+          }
         }
       },
       "warningProperties": {
@@ -884,6 +1035,10 @@
           "Grpc.AspNetCore": {
             "target": "Package",
             "version": "[2.71.0, )"
+          },
+          "JsonSchema.Net": {
+            "target": "Package",
+            "version": "[9.2.2, )"
           },
           "Microsoft.EntityFrameworkCore": {
             "target": "Package",

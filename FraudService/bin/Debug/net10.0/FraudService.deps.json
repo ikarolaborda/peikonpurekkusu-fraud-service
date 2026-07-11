@@ -11,8 +11,10 @@
           "AspNetCore.HealthChecks.NpgSql": "9.0.0",
           "Confluent.Kafka": "2.15.0",
           "Grpc.AspNetCore": "2.71.0",
+          "JsonSchema.Net": "9.2.2",
           "Microsoft.EntityFrameworkCore": "10.0.9",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.2",
+          "Peikon.Contracts": "1.0.0",
           "StackExchange.Redis": "3.0.11"
         },
         "runtime": {
@@ -41,17 +43,17 @@
           }
         }
       },
-      "Google.Protobuf/3.30.2": {
+      "Google.Protobuf/3.33.1": {
         "runtime": {
           "lib/net5.0/Google.Protobuf.dll": {
-            "assemblyVersion": "3.30.2.0",
-            "fileVersion": "3.30.2.0"
+            "assemblyVersion": "3.33.1.0",
+            "fileVersion": "3.33.1.0"
           }
         }
       },
       "Grpc.AspNetCore/2.71.0": {
         "dependencies": {
-          "Google.Protobuf": "3.30.2",
+          "Google.Protobuf": "3.33.1",
           "Grpc.AspNetCore.Server.ClientFactory": "2.71.0"
         }
       },
@@ -116,6 +118,45 @@
           "lib/net8.0/Grpc.Net.Common.dll": {
             "assemblyVersion": "2.0.0.0",
             "fileVersion": "2.71.0.0"
+          }
+        }
+      },
+      "Humanizer.Core/3.0.10": {
+        "runtime": {
+          "lib/net10.0/Humanizer.dll": {
+            "assemblyVersion": "3.0.0.0",
+            "fileVersion": "3.0.10.37104"
+          }
+        }
+      },
+      "Json.More.Net/3.0.1": {
+        "runtime": {
+          "lib/net10.0/Json.More.dll": {
+            "assemblyVersion": "3.0.0.0",
+            "fileVersion": "3.0.1.0"
+          }
+        }
+      },
+      "JsonPointer.Net/7.0.1": {
+        "dependencies": {
+          "Humanizer.Core": "3.0.10",
+          "Json.More.Net": "3.0.1"
+        },
+        "runtime": {
+          "lib/net10.0/JsonPointer.Net.dll": {
+            "assemblyVersion": "7.0.0.0",
+            "fileVersion": "7.0.1.0"
+          }
+        }
+      },
+      "JsonSchema.Net/9.2.2": {
+        "dependencies": {
+          "JsonPointer.Net": "7.0.1"
+        },
+        "runtime": {
+          "lib/net9.0/JsonSchema.Net.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.2.2.0"
           }
         }
       },
@@ -331,6 +372,18 @@
             "fileVersion": "10.0.526.15411"
           }
         }
+      },
+      "Peikon.Contracts/1.0.0": {
+        "dependencies": {
+          "Google.Protobuf": "3.33.1",
+          "Grpc.Core.Api": "2.71.0"
+        },
+        "runtime": {
+          "Peikon.Contracts.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
       }
     }
   },
@@ -354,12 +407,12 @@
       "path": "confluent.kafka/2.15.0",
       "hashPath": "confluent.kafka.2.15.0.nupkg.sha512"
     },
-    "Google.Protobuf/3.30.2": {
+    "Google.Protobuf/3.33.1": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw==",
-      "path": "google.protobuf/3.30.2",
-      "hashPath": "google.protobuf.3.30.2.nupkg.sha512"
+      "sha512": "sha512-RztiFmX9aOWDwfhxFzx/nS4fjs4DX7ZC7/XBEBl56k15lPGBftvbSwZkeo1mMCJHrNp1kK5iQYrFXB4MqCmBCA==",
+      "path": "google.protobuf/3.33.1",
+      "hashPath": "google.protobuf.3.33.1.nupkg.sha512"
     },
     "Grpc.AspNetCore/2.71.0": {
       "type": "package",
@@ -409,6 +462,34 @@
       "sha512": "sha512-v0c8R97TwRYwNXlC8GyRXwYTCNufpDfUtj9la+wUrZFzVWkFJuNAltU+c0yI3zu0jl54k7en6u2WKgZgd57r2Q==",
       "path": "grpc.net.common/2.71.0",
       "hashPath": "grpc.net.common.2.71.0.nupkg.sha512"
+    },
+    "Humanizer.Core/3.0.10": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-yZIhtw8sYuvsONzQbZxWpR60tMWYHXoo0DL6nyOqSFiU5POjBTSEyWFpTQtJEZuy+oqiYTXKXY/Mjx7KnqIQFw==",
+      "path": "humanizer.core/3.0.10",
+      "hashPath": "humanizer.core.3.0.10.nupkg.sha512"
+    },
+    "Json.More.Net/3.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-fRctF2J2SILYG6wqP21drmeEODmCVkVQ/b3MndDu2fT1swfySyUgq7ePCk+aENGlDcIm05fyfjh9vcuqDEfv3w==",
+      "path": "json.more.net/3.0.1",
+      "hashPath": "json.more.net.3.0.1.nupkg.sha512"
+    },
+    "JsonPointer.Net/7.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-5C497yxfktYFsqxKG+GUQPsMvBqIjzLkqtDEdMGsnBpl3/OB8DOvTo7LEyRX7AVc1kVVj0IX5zhmLrlbvAYEnw==",
+      "path": "jsonpointer.net/7.0.1",
+      "hashPath": "jsonpointer.net.7.0.1.nupkg.sha512"
+    },
+    "JsonSchema.Net/9.2.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-S65LahlS1jA1cVshtBx7lnFPbQoTgZ4QdHX8fZ94VwUBlMQ9IvA2bu4ElUdrdu0VrJImMCxs5rpyybcvsrnmRA==",
+      "path": "jsonschema.net/9.2.2",
+      "hashPath": "jsonschema.net.9.2.2.nupkg.sha512"
     },
     "librdkafka.redist/2.15.0": {
       "type": "package",
@@ -472,6 +553,11 @@
       "sha512": "sha512-8IBJWcCT9+e4Bmevm4T7+fQEiAh133KGiz4oiVTgJckd3Q76OFdR1falgn9lpz7+C4HJvogCDJeAa2QmvbeVtg==",
       "path": "system.io.hashing/10.0.5",
       "hashPath": "system.io.hashing.10.0.5.nupkg.sha512"
+    },
+    "Peikon.Contracts/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
     }
   }
 }

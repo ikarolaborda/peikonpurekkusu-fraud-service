@@ -13,7 +13,7 @@ namespace Peikon.Fraud.Infrastructure;
 /// durable write (EnableAutoOffsetStore=false).
 /// </summary>
 public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<string, byte[]> producer,
-    IConfiguration config, ILogger<DeepAnalysisConsumer> log) : BackgroundService
+    EventContractValidator validator, IConfiguration config, ILogger<DeepAnalysisConsumer> log) : BackgroundService
 {
     private const string Group = "fraud-service";
     private const string Topic = "payments.payment.captured.v1";
@@ -38,9 +38,10 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
 
         while (!ct.IsCancellationRequested)
         {
+            ConsumeResult<string, byte[]>? result = null;
             try
             {
-                var result = consumer.Consume(ct);
+                result = consumer.Consume(ct);
                 if (result is null) continue;
                 var handled = HandleWithRetryAsync(result, ct).GetAwaiter().GetResult();
                 if (handled)
@@ -51,6 +52,14 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
             catch (OperationCanceledException)
             {
                 break;
+            }
+            catch (SchemaRegistryUnavailableException ex)
+            {
+                // Not poison and not skippable: moving on would let the next
+                // record's StoreOffset commit past this one. Seek back and hold.
+                log.LogWarning(ex, "schema registry unavailable — holding {Offset}", result!.TopicPartitionOffset);
+                consumer.Seek(result.TopicPartitionOffset);
+                Thread.Sleep(2000);
             }
             catch (ConsumeException ex)
             {
@@ -77,7 +86,7 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
                 // discarding it here would drop the message when the DLQ write fails.
                 return await DeadLetterAsync(result, ex.InnerException ?? ex, ct);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException and not SchemaRegistryUnavailableException)
             {
                 last = ex;
                 log.LogWarning(ex, "deep analysis failed (attempt {Attempt})", attempt);
@@ -90,7 +99,24 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
 
     private async Task HandleAsync(ConsumeResult<string, byte[]> result, CancellationToken ct)
     {
-        var envelope = EventsCodec.TryUnframe(result.Message.Value);
+        var parsed = EventsCodec.TryParseFrame(result.Message.Value);
+        if (parsed is null)
+        {
+            throw new PoisonEventException(new FormatException("unparseable envelope"));
+        }
+
+        try
+        {
+            await validator.ValidateAsync(parsed.Value.SchemaId, parsed.Value.Node, ct);
+        }
+        catch (Exception ex) when (ex is EventContractViolationException or UnknownSchemaIdException)
+        {
+            throw new PoisonEventException(ex);
+        }
+        // SchemaRegistryUnavailableException deliberately bubbles: transient,
+        // the run loop seeks back so the offset can never advance past it.
+
+        var envelope = EventsCodec.ToEnvelope(parsed.Value.Node);
         if (envelope is null || !Guid.TryParse(envelope.EventId, out var eventId))
         {
             throw new PoisonEventException(new FormatException("unparseable envelope"));
@@ -112,9 +138,14 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
         // Any other DbUpdateException (deadlock, timeout, broken connection) is a
         // real failure: let it bubble so the event is retried, not silently acked.
 
-        var userId = (string?)envelope.Payload["user_id"] ?? "";
-        var paymentId = (string?)envelope.Payload["payment_id"] ?? "";
-        var amount = (long?)envelope.Payload["amount_minor_units"] ?? 0;
+        // Validation guarantees these (schema-required); the throw is the
+        // backstop that keeps a bypass from feeding 0 into the volume control.
+        var userId = (string?)envelope.Payload["user_id"]
+            ?? throw new PoisonEventException(new FormatException("payload missing 'user_id'"));
+        var paymentId = (string?)envelope.Payload["payment_id"]
+            ?? throw new PoisonEventException(new FormatException("payload missing 'payment_id'"));
+        var amount = (long?)envelope.Payload["amount_minor_units"]
+            ?? throw new PoisonEventException(new FormatException("payload missing 'amount_minor_units'"));
 
         // Daily captured volume per user, derived from the inline path's own
         // fraud_logs (features_snapshot carries the amount) — no extra table.
