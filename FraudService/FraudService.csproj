@@ -9,11 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Pre-generated stubs (contracts/gen/csharp): Grpc.Tools' bundled
-         linux_arm64 protoc segfaults in the SDK container, so codegen happens
-         once via scripts (see repo docs) and the .cs files are committed. -->
-    <Compile Include="../../../contracts/gen/csharp/Fraud.cs" Link="Generated/Fraud.cs" />
-    <Compile Include="../../../contracts/gen/csharp/FraudGrpc.cs" Link="Generated/FraudGrpc.cs" />
+    <!-- The contracts repo is a submodule of THIS repo, so the service builds on
+         its own — no aggregator checkout required. Swap this for a
+         PackageReference once Peikon.Contracts is published to nuget.org. -->
+    <ProjectReference Include="../contracts/gen/csharp/Peikon.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

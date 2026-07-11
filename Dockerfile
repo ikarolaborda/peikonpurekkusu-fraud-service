@@ -1,11 +1,10 @@
 # syntax=docker/dockerfile:1.7
-# Build context: repo root (dockerfile: services/fraud-service/Dockerfile)
+# Build context: this service's own directory. The contracts repo is a submodule
+# here, so nothing outside this repo is needed.
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY contracts/gen/csharp ./contracts/gen/csharp
-COPY services/fraud-service ./services/fraud-service
-WORKDIR /src/services/fraud-service
+COPY . .
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     dotnet restore FraudService/FraudService.csproj && \
     dotnet restore FraudService.Tests/FraudService.Tests.csproj && \
