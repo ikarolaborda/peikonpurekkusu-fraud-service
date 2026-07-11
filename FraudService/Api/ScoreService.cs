@@ -12,8 +12,8 @@ namespace Peikon.Fraud.Api;
 /// timeout with per-rule outage fallbacks, and log persistence is fire-and-
 /// forget through the bounded channel writer.
 /// </summary>
-public sealed class ScoreService(RulePipeline pipeline, IFraudScorer scorer, FraudLogWriter logWriter,
-    ILogger<ScoreService> logger) : FraudService.FraudServiceBase
+public sealed class ScoreService(RulePipeline pipeline, IFraudScorer scorer, FraudLogWriter logWriter)
+    : FraudService.FraudServiceBase
 {
     public override async Task<ScoreResponse> Score(ScoreRequest request, ServerCallContext context)
     {
@@ -42,10 +42,9 @@ public sealed class ScoreService(RulePipeline pipeline, IFraudScorer scorer, Fra
             FeaturesSnapshot = JsonSerializer.SerializeToDocument(ctx),
             RuleOutcomes = JsonSerializer.SerializeToDocument(result.Outcomes),
         };
-        if (!logWriter.TryEnqueue(logEntry))
-        {
-            logger.LogWarning("fraud log channel full — entry dropped for {PaymentId}", ctx.PaymentId);
-        }
+        // Fire-and-forget by policy; DropOldest evictions are logged by the
+        // writer's itemDropped callback (TryWrite never reports them here).
+        logWriter.Enqueue(logEntry);
 
         var resp = new ScoreResponse
         {

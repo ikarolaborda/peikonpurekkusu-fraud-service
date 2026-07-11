@@ -147,19 +147,31 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
         var amount = (long?)envelope.Payload["amount_minor_units"]
             ?? throw new PoisonEventException(new FormatException("payload missing 'amount_minor_units'"));
 
-        // Daily captured volume per user, derived from the inline path's own
-        // fraud_logs (features_snapshot carries the amount) — no extra table.
-        // Bound must be a UTC DateTimeOffset for the timestamptz column.
-        var since = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
+        // Durable volume aggregate, accumulated in THIS dedup transaction so
+        // each captured event counts exactly once (B7: fraud_logs sheds
+        // entries under burst, so the control must not read it). Event-time
+        // day: replays land on the day the capture happened, not today.
+        // Split into upsert + read because Postgres only allows data-modifying
+        // CTEs at the top level and EF's SqlQuery composes an outer SELECT;
+        // the conflict-target row lock serializes concurrent evaluators, so
+        // the read always sees every prior increment plus this one.
+        var day = DateOnly.FromDateTime(envelope.OccurredAt.UtcDateTime);
+        await db.Database.ExecuteSqlAsync($"""
+            insert into daily_volumes (user_id, day, total_minor_units, updated_at)
+            values ({userId}, {day}, {amount}, now())
+            on conflict (user_id, day) do update
+               set total_minor_units = daily_volumes.total_minor_units + excluded.total_minor_units,
+                   updated_at = now()
+            """, ct);
         var volumeToday = await db.Database
             .SqlQuery<long>($"""
-                select coalesce(sum((features_snapshot->>'AmountMinorUnits')::bigint), 0) as "Value"
-                  from fraud_logs
-                 where user_id = {userId} and created_at >= {since}
+                select total_minor_units as "Value"
+                  from daily_volumes
+                 where user_id = {userId} and day = {day}
                 """)
             .FirstAsync(ct);
 
-        if (volumeToday + amount > DailyVolumeFlagThreshold)
+        if (volumeToday > DailyVolumeFlagThreshold)
         {
             db.Outbox.Add(new OutboxEvent
             {
@@ -173,11 +185,11 @@ public sealed class DeepAnalysisConsumer(IServiceScopeFactory scopes, IProducer<
                     user_id = userId,
                     risk_score = 80,
                     recommended_action = "review",
-                    detail = $"daily captured volume {volumeToday + amount} minor units exceeds threshold",
+                    detail = $"daily captured volume {volumeToday} minor units exceeds threshold",
                 }),
             });
             await db.SaveChangesAsync(ct);
-            log.LogWarning("account flagged for review: user {UserId} daily volume {Volume}", userId, volumeToday + amount);
+            log.LogWarning("account flagged for review: user {UserId} daily volume {Volume}", userId, volumeToday);
         }
         await tx.CommitAsync(ct);
     }

@@ -22,6 +22,20 @@ public sealed class ProcessedEvent
     public DateTimeOffset ProcessedAt { get; init; } = DateTimeOffset.UtcNow;
 }
 
+/// <summary>
+/// Durable per-user daily captured volume, fed exclusively by
+/// payments.payment.captured.v1 in DeepAnalysisConsumer's dedup transaction.
+/// Exists because fraud_logs is observability-only by policy (B7): its
+/// DropOldest channel sheds entries under burst, so no control may read it.
+/// </summary>
+public sealed class DailyVolume
+{
+    public required string UserId { get; init; }
+    public DateOnly Day { get; init; }
+    public long TotalMinorUnits { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
 /// <summary>Debezium-compatible outbox row (same columns as the Go services).</summary>
 public sealed class OutboxEvent
 {
@@ -38,6 +52,7 @@ public sealed class FraudDbContext(DbContextOptions<FraudDbContext> options) : D
 {
     public DbSet<FraudLog> FraudLogs => Set<FraudLog>();
     public DbSet<ProcessedEvent> ProcessedEvents => Set<ProcessedEvent>();
+    public DbSet<DailyVolume> DailyVolumes => Set<DailyVolume>();
     public DbSet<OutboxEvent> Outbox => Set<OutboxEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -64,6 +79,16 @@ public sealed class FraudDbContext(DbContextOptions<FraudDbContext> options) : D
             e.HasKey(x => x.EventId);
             e.Property(x => x.EventId).HasColumnName("event_id");
             e.Property(x => x.ProcessedAt).HasColumnName("processed_at");
+        });
+
+        b.Entity<DailyVolume>(e =>
+        {
+            e.ToTable("daily_volumes");
+            e.HasKey(x => new { x.UserId, x.Day });
+            e.Property(x => x.UserId).HasColumnName("user_id");
+            e.Property(x => x.Day).HasColumnName("day");
+            e.Property(x => x.TotalMinorUnits).HasColumnName("total_minor_units");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
         });
 
         b.Entity<OutboxEvent>(e =>
